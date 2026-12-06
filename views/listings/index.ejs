@@ -1,228 +1,389 @@
 <% layout("./layouts/boilerplate.ejs") %>
 
-<style>
-  #filter{
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 1rem;
-    overflow-x: auto;
-    padding: 1rem 0;
-  }
-  .filters{
-    margin-right: 0.5rem;
-    text-align: center;
-    opacity: 0.7;
-    cursor: pointer;
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
-  .filters:hover{
-    opacity:1;
-  }
+<%
+  const currentFilter = typeof activeFilter !== 'undefined' ? activeFilter : '';
+  const currentQuery = typeof searchQuery !== 'undefined' ? searchQuery : '';
+  const currentSort = typeof activeSort !== 'undefined' ? activeSort : '';
+  const isFiltered = Boolean(currentFilter || currentQuery);
+  const spotlightListings = allListings.slice(0, 5);
+%>
 
-  .filters p{
-    font-size: 0.7rem;
-    margin: 0.2rem 0;
-  }
+<% if (!isFiltered && spotlightListings.length > 0) { %>
+<section class="container-xl px-3 px-md-4">
+  <div class="hf-hero-dash">
+    <div class="row g-4 align-items-stretch">
+      <!-- Left Interactive Discovery Panel -->
+      <div class="col-lg-6 d-flex flex-column justify-content-center">
+        <div>
+          <span class="hf-hero-badge">
+            <i class="fa-solid fa-compass"></i> Stays Across India &amp; Beyond
+          </span>
+          <h1 class="hf-hero-title">
+            Find your next stay, <span class="hf-gradient-text">anywhere you go.</span>
+          </h1>
+          <p class="hf-hero-subtitle">
+            Browse beach cottages, mountain cabins, city lofts, and heritage homes across 20+ countries, or list your own place in minutes.
+          </p>
 
-  .tax-toggle {
-    border : 1px solid black;
-    border-radius: 1rem;
-    height: 2.5rem;
-    padding: 0.5rem 1rem;
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    white-space: nowrap;
-    font-size: 0.8rem;
-  }
+          <!-- Interactive Search Bar -->
+          <form action="/listings" method="GET" class="hf-dash-search-box">
+            <div class="row g-2 align-items-center">
+              <div class="col-sm-7">
+                <div class="input-group">
+                  <span class="input-group-text bg-transparent border-0 text-muted pe-1">
+                    <i class="fa-solid fa-location-dot text-danger"></i>
+                  </span>
+                  <input
+                    type="text"
+                    name="q"
+                    class="form-control border-0 shadow-none fw-medium"
+                    placeholder="Where to next? (Goa, Kyoto, Alps...)"
+                  >
+                </div>
+              </div>
+              <div class="col-sm-5 d-grid">
+                <button type="submit" class="btn hf-btn-primary rounded-pill py-2">
+                  <i class="fa-solid fa-magnifying-glass me-1"></i>Explore Stays
+                </button>
+              </div>
+            </div>
+          </form>
 
-  @media (max-width: 768px) {
-    #filter {
-      flex-wrap: nowrap; 
-      overflow-x: auto;  
-      gap: 0.5rem;
-      -ms-overflow-style: none;  
-      scrollbar-width: none;     
-    }
+          <!-- Quick Destination Pills -->
+          <div class="hf-quick-chips">
+            <a href="/listings?q=Goa" class="hf-quick-chip"><i class="fa-solid fa-umbrella-beach me-1 text-danger"></i>Goa</a>
+            <a href="/listings?q=Jaipur" class="hf-quick-chip"><i class="fa-brands fa-fort-awesome me-1 text-warning"></i>Jaipur</a>
+            <a href="/listings?q=Manali" class="hf-quick-chip"><i class="fa-solid fa-mountain me-1 text-primary"></i>Manali</a>
+            <a href="/listings?q=Kyoto" class="hf-quick-chip"><i class="fa-solid fa-torii-gate me-1 text-danger"></i>Kyoto</a>
+            <a href="/listings?q=Santorini" class="hf-quick-chip"><i class="fa-solid fa-water me-1 text-info"></i>Santorini</a>
+            <a href="/listings?q=Maldives" class="hf-quick-chip"><i class="fa-solid fa-sun me-1 text-warning"></i>Maldives</a>
+          </div>
 
-    #filter::-webkit-scrollbar {
-      display: none;
-    }
+          <!-- Live Stats -->
+          <div class="hf-dash-stats">
+            <div>
+              <div class="hf-stat-val"><%= allListings.length %>+</div>
+              <div class="hf-stat-lbl">Curated Stays</div>
+            </div>
+            <div>
+              <div class="hf-stat-val">20+</div>
+              <div class="hf-stat-lbl">Countries</div>
+            </div>
+            <div>
+              <div class="hf-stat-val">4.93 <i class="fa-solid fa-star text-warning" style="font-size: 0.85rem;"></i></div>
+              <div class="hf-stat-lbl">Avg. Guest Rating</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-    .filters,
-    .tax-toggle {
-      flex-shrink: 0;
-    }
+      <!-- Right Interactive Auto-Rotating Showcase Carousel -->
+      <div class="col-lg-6">
+        <div class="hf-spotlight-wrap" id="heroSpotlight">
+          <div class="hf-spotlight-top-badge">
+            <i class="fa-solid fa-fire text-warning me-1"></i>Featured Spotlight
+          </div>
 
-    .filters p {
-      font-size: 0.6rem;
-    }
+          <div class="hf-spotlight-nav">
+            <button type="button" class="hf-spotlight-arrow" id="spotPrev" aria-label="Previous featured stay">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button type="button" class="hf-spotlight-arrow" id="spotNext" aria-label="Next featured stay">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
 
-    .tax-toggle {
-      font-size: 0.7rem;
-      height: 2rem;
-      padding: 0.3rem 0.6rem;
-    }
-  }
-
-  .tax-info{
-    display: none;
-  }
-
-  .price-and-tax{
-    display: inline-block;
-    white-space: nowrap;
-  }
-
-</style>
-
-<body>
-   <div id="filter">
-
-    <div class="filters" onclick="applyFilter('trending')">
-      <div><i class="fa-solid fa-fire"></i></div>
-      <p>Trending</p>
-    </div>
-
-    <div class="filters" onclick="applyFilter('rooms')">
-      <div><i class="fa-solid fa-bed"></i></div>
-      <p>Rooms</p>
-    </div>
-
-    <div class="filters" onclick="applyFilter('iconic-cities')">
-      <div><i class="fa-solid fa-mountain-city"></i></div>
-      <p>Iconic Cities</p>
-    </div>
-
-    <div class="filters" onclick="applyFilter('mountains')">
-      <div><i class="fa-solid fa-mountain"></i></div>
-      <p>Mountains</p>
-    </div>
-
-    <div class="filters" onclick="applyFilter('castles')">
-      <div><i class="fa-brands fa-fort-awesome"></i></div>
-      <p>Castles</p>
-    </div>
-
-    <div class="filters" onclick="applyFilter('amazing-pools')">
-      <div><i class="fa-solid fa-person-swimming"></i></div>
-      <p>Amazing Pools</p>
-    </div>
-
-    <div class="filters" onclick="applyFilter('camping')">
-      <div><i class="fa-solid fa-tent"></i></div>
-      <p>Camping</p>
-    </div>
-
-    <div class="filters" onclick="applyFilter('farms')">
-      <div><i class="fa-solid fa-cow"></i></div>
-      <p>Farms</p>
-    </div>
-
-    <div class="filters" onclick="applyFilter('arctic')">
-      <div><i class="fa-solid fa-snowman"></i></div>
-      <p>Arctic</p>
-    </div>
-
-    <div class="filters" onclick="applyFilter('bed-and-breakfast')">
-      <div><i class="fa-solid fa-mug-saucer"></i></div>
-      <p>Bed and Breakfast</p>
-    </div>
-
-    <div class="filters" onclick="applyFilter('domes')">
-      <div><i class="fa-solid fa-igloo"></i></div>
-      <p>Domes</p>
-    </div>
-
-    <div class="filters" onclick="clearFilters()" style="background-color: #fe424d; color: white; border-radius: 0.5rem; padding: 0.3rem 0.6rem; font-size: 0.6rem;">
-      <div><i class="fa-solid fa-times" style="font-size: 0.6rem;"></i></div>
-      <p style="font-size: 0.6rem; margin: 0.1rem 0;">Clear</p>
-    </div>
-
-    <div class="tax-toggle">
-      <div class="form-check-reverse form-switch">
-        <input class="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckDefault">
-        <label class="form-check-label" for="flexSwitchCheckDefault" style="font-size: 0.8rem;">Display total after taxes</label>
+          <% spotlightListings.forEach((item, idx) => { %>
+            <div class="hf-spotlight-slide <%= idx === 0 ? 'active' : '' %>" data-index="<%= idx %>">
+              <img
+                src="<%= item.image && item.image.url ? item.image.url : 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80' %>"
+                alt="<%= item.title %>"
+                class="hf-spotlight-img"
+              >
+              <div class="hf-spotlight-scrim"></div>
+              <div class="hf-spotlight-overlay">
+                <div class="d-flex align-items-end justify-content-between gap-3">
+                  <div>
+                    <div class="small text-white-50 fw-semibold mb-1">
+                      <i class="fa-solid fa-location-dot me-1"></i><%= item.location %>, <%= item.country %>
+                    </div>
+                    <h2 class="hf-serif h4 fw-bold mb-1"><%= item.title %></h2>
+                    <div class="small fw-semibold">
+                      &#8377;<%= item.price.toLocaleString("en-IN") %> / night &middot;
+                      <i class="fa-solid fa-star text-warning"></i> <%= (item.rating || 4.9).toFixed(2) %>
+                    </div>
+                  </div>
+                  <a href="/listings/<%= item._id %>" class="btn btn-light btn-sm rounded-pill px-3 fw-bold flex-shrink-0">
+                    View Stay <i class="fa-solid fa-arrow-right ms-1"></i>
+                  </a>
+                </div>
+                <div class="hf-spotlight-dots">
+                  <% spotlightListings.forEach((_, dIdx) => { %>
+                    <button type="button" class="hf-spotlight-dot <%= dIdx === idx ? 'active' : '' %>" data-goto="<%= dIdx %>" aria-label="Slide <%= dIdx + 1 %>"></button>
+                  <% }) %>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
       </div>
     </div>
   </div>
+</section>
+<% } %>
 
-    <div class="row row-cols-lg-3 row-cols-md-3 row-cols-sm-1 mt-3">
-      <%  for(let listing of allListings) { %>
-        <a href="/listings/<%= listing._id %>" class="listing-link">
-        <div class="card col listing-card">
-            <img src="<%= listing.image.url %>" class="card-img-top" alt="listing_img">
-            <div class="card-img-overlay"></div>
-            <div class="card-body">
-                <p class="card-text">
-                   <b><%= listing.title %></b> <br>
-                   <span class="price-and-tax">&#8377; <%= listing.price.toLocaleString("en-IN") %> /night
-                    <i class="tax-info">&nbsp; + 18% GST</i>
-                   </span>
-                </p>
-            </div>
-        </div>
+<!-- Sticky Category Slider & Price Filter Bar -->
+<div class="hf-filter-bar">
+  <div class="container-xl px-3 px-md-4 d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-2">
+    <div class="hf-slider-wrap">
+      <button type="button" class="hf-cat-arrow" id="catSlideLeft" aria-label="Scroll categories left">
+        <i class="fa-solid fa-chevron-left" style="font-size: 0.75rem;"></i>
+      </button>
+
+      <div class="hf-filter-scroll" id="catScrollContainer">
+        <a href="/listings" class="hf-filter-pill <%= !currentFilter ? 'active' : '' %>">
+          <i class="fa-solid fa-border-all"></i><span>All Stays</span>
         </a>
+        <button type="button" class="hf-filter-pill <%= currentFilter === 'trending' ? 'active' : '' %>" onclick="applyFilter('trending')">
+          <i class="fa-solid fa-fire"></i><span>Trending</span>
+        </button>
+        <button type="button" class="hf-filter-pill <%= currentFilter === 'beachfront' ? 'active' : '' %>" onclick="applyFilter('beachfront')">
+          <i class="fa-solid fa-umbrella-beach"></i><span>Beachfront</span>
+        </button>
+        <button type="button" class="hf-filter-pill <%= currentFilter === 'amazing-pools' ? 'active' : '' %>" onclick="applyFilter('amazing-pools')">
+          <i class="fa-solid fa-person-swimming"></i><span>Amazing Pools</span>
+        </button>
+        <button type="button" class="hf-filter-pill <%= currentFilter === 'mountains' ? 'active' : '' %>" onclick="applyFilter('mountains')">
+          <i class="fa-solid fa-mountain"></i><span>Mountains</span>
+        </button>
+        <button type="button" class="hf-filter-pill <%= currentFilter === 'castles' ? 'active' : '' %>" onclick="applyFilter('castles')">
+          <i class="fa-brands fa-fort-awesome"></i><span>Castles &amp; Havelis</span>
+        </button>
+        <button type="button" class="hf-filter-pill <%= currentFilter === 'iconic-cities' ? 'active' : '' %>" onclick="applyFilter('iconic-cities')">
+          <i class="fa-solid fa-city"></i><span>Iconic Cities</span>
+        </button>
+        <button type="button" class="hf-filter-pill <%= currentFilter === 'rooms' ? 'active' : '' %>" onclick="applyFilter('rooms')">
+          <i class="fa-solid fa-bed"></i><span>Rooms</span>
+        </button>
+        <button type="button" class="hf-filter-pill <%= currentFilter === 'camping' ? 'active' : '' %>" onclick="applyFilter('camping')">
+          <i class="fa-solid fa-tent"></i><span>Cabins &amp; Glamping</span>
+        </button>
+        <button type="button" class="hf-filter-pill <%= currentFilter === 'farms' ? 'active' : '' %>" onclick="applyFilter('farms')">
+          <i class="fa-solid fa-wheat-awn"></i><span>Farms &amp; Estates</span>
+        </button>
+        <button type="button" class="hf-filter-pill <%= currentFilter === 'arctic' ? 'active' : '' %>" onclick="applyFilter('arctic')">
+          <i class="fa-regular fa-snowflake"></i><span>Arctic &amp; Ski</span>
+        </button>
+        <button type="button" class="hf-filter-pill <%= currentFilter === 'domes' ? 'active' : '' %>" onclick="applyFilter('domes')">
+          <i class="fa-solid fa-igloo"></i><span>Domes</span>
+        </button>
+        <button type="button" class="hf-filter-pill <%= currentFilter === 'bed-and-breakfast' ? 'active' : '' %>" onclick="applyFilter('bed-and-breakfast')">
+          <i class="fa-solid fa-mug-hot"></i><span>B&amp;Bs</span>
+        </button>
+      </div>
+
+      <button type="button" class="hf-cat-arrow" id="catSlideRight" aria-label="Scroll categories right">
+        <i class="fa-solid fa-chevron-right" style="font-size: 0.75rem;"></i>
+      </button>
+    </div>
+
+    <div class="hf-controls-right">
+      <!-- Live Max Price Slider -->
+      <div class="hf-price-slider-pill">
+        <span class="text-muted">Max:</span>
+        <input
+          type="range"
+          id="priceRangeSlider"
+          class="hf-range-input"
+          min="2000"
+          max="25000"
+          step="500"
+          value="25000"
+          aria-label="Maximum price per night"
+        >
+        <span id="priceRangeLabel" class="fw-bold text-dark">All</span>
+      </div>
+
+      <select class="form-select hf-sort-select" aria-label="Sort listings" onchange="applySort(this.value)">
+        <option value="" <%= !currentSort ? 'selected' : '' %>>Sort: Featured</option>
+        <option value="price-asc" <%= currentSort === 'price-asc' ? 'selected' : '' %>>Price: Low to High</option>
+        <option value="price-desc" <%= currentSort === 'price-desc' ? 'selected' : '' %>>Price: High to Low</option>
+        <option value="rating" <%= currentSort === 'rating' ? 'selected' : '' %>>Top Rated</option>
+      </select>
+
+      <label class="hf-tax-pill mb-0" for="flexSwitchCheckDefault">
+        <span>With GST</span>
+        <div class="form-check form-switch m-0">
+          <input class="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckDefault">
+        </div>
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- Listings Grid -->
+<section class="container-xl px-3 px-md-4 pb-4">
+  <div class="hf-results-meta">
+    <div>
+      <h2 class="h5 fw-bold mb-0">
+        <% if (currentQuery) { %>
+          Stays matching "<%= currentQuery %>"
+        <% } else if (currentFilter) { %>
+          <%= currentFilter.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) %> Stays
+        <% } else { %>
+          Explore Handpicked Stays
+        <% } %>
+      </h2>
+      <p class="text-muted small mb-0">
+        <span id="visibleCount"><%= allListings.length %></span> <%= allListings.length === 1 ? 'property' : 'properties' %> available
+      </p>
+    </div>
+    <% if (isFiltered) { %>
+      <a href="/listings" class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-semibold">
+        <i class="fa-solid fa-xmark me-1"></i>Clear filters
+      </a>
+    <% } %>
+  </div>
+
+  <% if (allListings.length === 0) { %>
+    <div class="hf-detail-card text-center py-5 my-4">
+      <i class="fa-solid fa-compass fa-2x text-muted mb-3"></i>
+      <h3 class="h5 fw-bold">No stays found</h3>
+      <p class="text-muted small mb-3">Try adjusting your search or exploring another category.</p>
+      <a href="/listings" class="btn hf-btn-primary">View all stays</a>
+    </div>
+  <% } else { %>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4" id="listingsGrid">
+      <% for (let listing of allListings) { %>
+        <div class="col hf-listing-col" data-price="<%= listing.price %>">
+          <a href="/listings/<%= listing._id %>" class="hf-card-link">
+            <article class="hf-card">
+              <div class="hf-card-img-wrap">
+                <img
+                  src="<%= listing.image && listing.image.url ? listing.image.url : 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80' %>"
+                  class="hf-card-img"
+                  alt="<%= listing.title %>"
+                  loading="lazy"
+                >
+                <% if (listing.category) { %>
+                  <span class="hf-card-badge"><%= listing.category.replace(/-/g, ' ') %></span>
+                <% } %>
+                <button type="button" class="hf-wishlist-btn" data-id="<%= listing._id %>" aria-label="Save to wishlist">
+                  <i class="fa-regular fa-heart"></i>
+                </button>
+              </div>
+              <div class="hf-card-body">
+                <div class="hf-card-top">
+                  <div class="hf-card-location"><%= listing.location %>, <%= listing.country %></div>
+                  <div class="hf-card-rating">
+                    <i class="fa-solid fa-star"></i>
+                    <span><%= (listing.rating || 4.85).toFixed(2) %></span>
+                  </div>
+                </div>
+                <div class="hf-card-title"><%= listing.title %></div>
+                <div class="hf-card-specs">
+                  <%= listing.guests || 2 %> guests &middot; <%= listing.bedrooms || 1 %> <%= (listing.bedrooms || 1) === 1 ? 'bedroom' : 'bedrooms' %>
+                </div>
+                <div class="hf-card-price" data-base-price="<%= listing.price %>">
+                  &#8377;<span class="price-val"><%= listing.price.toLocaleString("en-IN") %></span>
+                  <span class="per-night">/ night</span>
+                  <span class="hf-tax-badge">incl. 18% GST</span>
+                </div>
+              </div>
+            </article>
+          </a>
+        </div>
       <% } %>
-    </div>   
-</body>
+    </div>
+  <% } %>
+</section>
 
 <script>
-  const taxToggle = document.getElementById("flexSwitchCheckDefault");
-  taxToggle.addEventListener("click" , ()=>{
-    let taxInfo = document.getElementsByClassName("tax-info");
-    for(info of taxInfo){
-      if(info.style.display != "inline"){
-        info.style.display = "inline"
-      }else{
-        info.style.display = "none";
-      }
+  // 1. Spotlight Carousel
+  (function () {
+    const slides = document.querySelectorAll(".hf-spotlight-slide");
+    if (!slides.length) return;
+    let current = 0;
+
+    function showSlide(idx) {
+      current = (idx + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
     }
-  })
 
-  // Function to apply filters
-  function applyFilter(filterType) {
-    // Get current URL parameters
-    const urlParams = new URLSearchParams(window.location.search);
-    
-    // Set the filter parameter
-    urlParams.set('filter', filterType);
-    
-    // Remove any existing search query when applying filters
-    urlParams.delete('q');
-    
-    // Redirect to the same page with the filter parameter
-    window.location.href = '/listings?' + urlParams.toString();
+    const prevBtn = document.getElementById("spotPrev");
+    const nextBtn = document.getElementById("spotNext");
+    if (prevBtn) prevBtn.addEventListener("click", () => showSlide(current - 1));
+    if (nextBtn) nextBtn.addEventListener("click", () => showSlide(current + 1));
+
+    document.querySelectorAll(".hf-spotlight-dot").forEach((dot) => {
+      dot.addEventListener("click", () => showSlide(Number(dot.dataset.goto || 0)));
+    });
+
+    setInterval(() => showSlide(current + 1), 5000);
+  })();
+
+  // 2. Category Horizontal Slider Arrows
+  const catScroll = document.getElementById("catScrollContainer");
+  const catLeft = document.getElementById("catSlideLeft");
+  const catRight = document.getElementById("catSlideRight");
+  if (catScroll && catLeft && catRight) {
+    catLeft.addEventListener("click", () => catScroll.scrollBy({ left: -260, behavior: "smooth" }));
+    catRight.addEventListener("click", () => catScroll.scrollBy({ left: 260, behavior: "smooth" }));
   }
 
-  // Function to clear all filters
-  function clearFilters() {
-    // Redirect to the listings page without any parameters
-    window.location.href = '/listings';
+  // 3. Live Max Price Slider
+  const priceSlider = document.getElementById("priceRangeSlider");
+  const priceLabel = document.getElementById("priceRangeLabel");
+  const visibleCount = document.getElementById("visibleCount");
+  if (priceSlider && priceLabel) {
+    priceSlider.addEventListener("input", () => {
+      const maxVal = Number(priceSlider.value);
+      priceLabel.textContent = maxVal >= 25000 ? "All" : "₹" + maxVal.toLocaleString("en-IN");
+      let shown = 0;
+      document.querySelectorAll(".hf-listing-col").forEach((col) => {
+        const p = Number(col.dataset.price || 0);
+        const match = maxVal >= 25000 || p <= maxVal;
+        col.style.display = match ? "" : "none";
+        if (match) shown++;
+      });
+      if (visibleCount) visibleCount.textContent = shown;
+    });
   }
 
-  // Add visual feedback for active filter
-  document.addEventListener('DOMContentLoaded', function() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const activeFilter = urlParams.get('filter');
-    
-    if (activeFilter) {
-      // Find the filter button that matches the active filter
-      const filterButtons = document.querySelectorAll('.filters');
-      filterButtons.forEach(button => {
-        const onclick = button.getAttribute('onclick');
-        if (onclick && onclick.includes(`'${activeFilter}'`)) {
-          button.style.backgroundColor = '#fe424d';
-          button.style.color = 'white';
-          button.style.borderRadius = '1rem';
-          button.style.padding = '0.5rem 1rem';
+  // 4. GST Toggle
+  const taxToggle = document.getElementById("flexSwitchCheckDefault");
+  if (taxToggle) {
+    taxToggle.addEventListener("change", () => {
+      const showTax = taxToggle.checked;
+      document.querySelectorAll(".hf-card-price").forEach((el) => {
+        const base = Number(el.dataset.basePrice || 0);
+        const valSpan = el.querySelector(".price-val");
+        const badge = el.querySelector(".hf-tax-badge");
+        if (valSpan) {
+          const finalPrice = showTax ? Math.round(base * 1.18) : base;
+          valSpan.textContent = finalPrice.toLocaleString("en-IN");
+        }
+        if (badge) {
+          badge.style.display = showTax ? "inline" : "none";
         }
       });
+    });
+  }
+
+  function applyFilter(filterType) {
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.set("filter", filterType);
+    urlParams.delete("q");
+    window.location.href = "/listings?" + urlParams.toString();
+  }
+
+  function applySort(sortValue) {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (sortValue) {
+      urlParams.set("sort", sortValue);
+    } else {
+      urlParams.delete("sort");
     }
-  });
+    window.location.href = "/listings?" + urlParams.toString();
+  }
 </script>
-
-
-

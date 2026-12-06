@@ -1,70 +1,46 @@
-<style>
-  .btn-search{
-    background-color: #fe424d;
-    color: #fff;
-    border-radius: 1.2rem;
-    padding : 0 1rem 0 1rem;
-  }
-
-  .btn-search:hover{
-    background-color: #fe424d;
-    color: #fff;
-  }
-
-  .btn-search i{
-    display: inline;
-    margin-right: 0.5rem;
-  }
-
-  .btn-inp{
-    border-radius: 1.2rem;
-    padding : 0.5rem 1rem 0.5rem 3rem;
-    font-size: 0.9rem;
-  }
-
-  .f-name{
-    color: #fe424d;
-  }
-
-  .fa-location-dot{
-    color: #fe424d;
-  }
-</style>
-
-<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="/listings">
-      <i class="fa-solid fa-location-dot"></i> <span class="f-name">Finder</span>
+<nav class="navbar navbar-expand-lg hf-navbar sticky-top">
+  <div class="container-xl px-3 px-md-4">
+    <a class="hf-brand" href="/listings">
+      <span class="hf-brand-mark"><i class="fa-solid fa-compass"></i></span>
+      <span>Finder</span>
     </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" >
-    <span class="navbar-toggler-icon"></span>
+
+    <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#hfNavbarContent" aria-controls="hfNavbarContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
     </button>
-    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-      <div class="navbar-nav">
-        <a class="nav-link" href="/listings">Explore</a>
-      </div>
 
-      <div class="navbar-nav ms-auto">
-        <form class="d-flex" action="/listings" method="GET">
-          <input class="form-control me-2 btn-inp" type="search" placeholder="Search destinations" name="q">
-          <button class="btn btn-search" type="submit">
-            <i class="fa-solid fa-magnifying-glass"></i>Search
-          </button>
-        </form>
-      </div>
-      
+    <div class="collapse navbar-collapse gap-3 mt-3 mt-lg-0" id="hfNavbarContent">
+      <form class="hf-search-pill mx-lg-auto my-2 my-lg-0" action="/listings" method="GET" role="search">
+        <i class="fa-solid fa-magnifying-glass text-muted me-2" style="font-size: 0.85rem;"></i>
+        <input
+          class="form-control hf-search-input"
+          type="search"
+          name="q"
+          value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+          placeholder="Search Goa, Kyoto, Alps, villas..."
+          aria-label="Search destinations"
+        >
+        <button class="hf-search-btn" type="submit">
+          <span>Search</span>
+        </button>
+      </form>
 
-      <div class="navbar-nav ms-auto">
-        <a class="nav-link" href="/listings/new">List Your Home</a>
-       <%  if(!currUser){ %>
-          <a class="nav-link"  href="/signup"><b>Sign Up</b></a>
-          <a class="nav-link" href="/login"><b>Log in</b></a>
-       <% }  %>
+      <div class="navbar-nav align-items-lg-center gap-1 ms-lg-auto">
+        <a class="nav-link hf-nav-link" href="/listings">Explore</a>
+        <a class="nav-link hf-nav-link" href="/listings/new">
+          <i class="fa-solid fa-plus me-1" style="font-size: 0.78rem;"></i>List Your Home
+        </a>
 
-       <%  if(currUser){ %>
-          <a class="nav-link" href="/logout"><b>Log out</b></a>
-       <% }  %>
-        
+        <% if (!currUser) { %>
+          <a class="nav-link hf-nav-link" href="/login">Log in</a>
+          <a class="nav-link hf-nav-cta ms-lg-1" href="/signup">Sign up</a>
+        <% } else { %>
+          <div class="hf-user-pill ms-lg-2 my-2 my-lg-0">
+            <span class="hf-user-avatar"><%= currUser.username.charAt(0).toUpperCase() %></span>
+            <span><%= currUser.username %></span>
+          </div>
+          <a class="nav-link hf-nav-link text-danger" href="/logout">Log out</a>
+        <% } %>
       </div>
     </div>
   </div>

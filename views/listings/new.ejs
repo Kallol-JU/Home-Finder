@@ -1,56 +1,93 @@
 <% layout("./layouts/boilerplate.ejs") %>
 
-<body>
-
-<div class="row">
-    <div class="col-8 offset-2">
-
-  <br>
-    <h2>Create New Listing</h2>
-    <br>
-    <form method="POST" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data"> <!--so that the filled form gets added to the listings page -->
-
-        <div class="mb-3">
-            <label for="title" class="form-label">Title</label>
-            <input name="listing[title]" placeholder="Add a catchy title" class="form-control" required>
-            <div class="valid-feedback">Title looks good!</div>
+<section class="container-xl px-3 px-md-4 py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+      <div class="hf-form-card">
+        <div class="mb-4">
+          <span class="badge rounded-pill text-bg-light border mb-2">Host on Finder</span>
+          <h1 class="hf-serif h3 fw-bold mb-1">List your property</h1>
+          <p class="text-muted small mb-0">Share your space with travelers looking for architectural and memorable stays.</p>
         </div>
 
-         <div class="mb-3">
-            <label for="description" class="form-label">Description</label>
-            <textarea name="listing[description]" placeholder="Describe your place" class="form-control" required></textarea>
-            <div class="invalid-feedback">Please enter a short description</div>
-        </div>
+        <form method="POST" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label for="title" class="form-label fw-semibold small">Property Title</label>
+            <input id="title" name="listing[title]" placeholder="e.g., Sunlit Heritage Haveli in Jaipur" class="form-control hf-form-control" required>
+            <div class="valid-feedback">Looks great!</div>
+            <div class="invalid-feedback">Please provide a title.</div>
+          </div>
 
-         <div class="mb-3">
-            <label for="image" class="form-label" required>Upload listing image</label>
-            <input name="listing[image]" type="file" class="form-control">
-        </div>
+          <div class="mb-3">
+            <label for="description" class="form-label fw-semibold small">Description</label>
+            <textarea id="description" name="listing[description]" rows="4" placeholder="Describe the atmosphere, design highlights, and surroundings..." class="form-control hf-form-control" required></textarea>
+            <div class="invalid-feedback">Please enter a short description.</div>
+          </div>
 
-        <div class="row">
-            <div class="mb-3 col-md-4">
-            <label for="price" class="form-label">Price</label>
-            <input name="listing[price]" placeholder="Eg. 1200" class="form-control"  required>
-            <div class="invalid-feedback">Please enter a fixed price</div>
-        </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="category" class="form-label fw-semibold small">Category</label>
+              <select id="category" name="listing[category]" class="form-select hf-form-control">
+                <option value="trending">Trending</option>
+                <option value="beachfront">Beachfront</option>
+                <option value="amazing-pools">Amazing Pools</option>
+                <option value="mountains">Mountains</option>
+                <option value="castles">Castles &amp; Havelis</option>
+                <option value="iconic-cities">Iconic Cities</option>
+                <option value="rooms">Rooms</option>
+                <option value="camping">Cabins &amp; Glamping</option>
+                <option value="farms">Farms &amp; Estates</option>
+                <option value="arctic">Arctic &amp; Ski</option>
+                <option value="domes">Domes</option>
+                <option value="bed-and-breakfast">Bed &amp; Breakfast</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="image" class="form-label fw-semibold small">Property Photo</label>
+              <input id="image" name="listing[image]" type="file" class="form-control hf-form-control" accept="image/*" required>
+              <div class="invalid-feedback">Please upload a property photo.</div>
+            </div>
+          </div>
 
-        <div class="mb-3 col-md-8">
-            <label for="location" class="form-label">Location</label>
-            <input name="listing[location]" placeholder="Kolkata, India" class="form-control" required>
-            <div class="invalid-feedback">Location should be valid</div>
-        </div>
-        </div>
-        
-       <div class="mb-3">
-            <label for="country" class="form-label">Country</label>
-            <input name="listing[country]" placeholder="India" class="form-control" required>
-            <div class="invalid-feedback">Country should be valid</div>
-       </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label for="price" class="form-label fw-semibold small">Price / night (&#8377;)</label>
+              <input id="price" name="listing[price]" type="number" min="0" placeholder="4500" class="form-control hf-form-control" required>
+              <div class="invalid-feedback">Please enter a valid nightly price.</div>
+            </div>
+            <div class="col-md-4">
+              <label for="location" class="form-label fw-semibold small">City / Location</label>
+              <input id="location" name="listing[location]" placeholder="e.g., Goa" class="form-control hf-form-control" required>
+              <div class="invalid-feedback">Location is required.</div>
+            </div>
+            <div class="col-md-4">
+              <label for="country" class="form-label fw-semibold small">Country</label>
+              <input id="country" name="listing[country]" placeholder="India" class="form-control hf-form-control" required>
+              <div class="invalid-feedback">Country is required.</div>
+            </div>
+          </div>
 
-       
-        
-        <button class="btn btn-dark add-btn">Add</button>
-    </form>
+          <div class="row g-3 mb-4">
+            <div class="col-4">
+              <label for="guests" class="form-label fw-semibold small">Guests</label>
+              <input id="guests" name="listing[guests]" type="number" min="1" value="2" class="form-control hf-form-control">
+            </div>
+            <div class="col-4">
+              <label for="bedrooms" class="form-label fw-semibold small">Bedrooms</label>
+              <input id="bedrooms" name="listing[bedrooms]" type="number" min="1" value="1" class="form-control hf-form-control">
+            </div>
+            <div class="col-4">
+              <label for="baths" class="form-label fw-semibold small">Bathrooms</label>
+              <input id="baths" name="listing[baths]" type="number" min="1" value="1" class="form-control hf-form-control">
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <a href="/listings" class="btn btn-light rounded-3 px-4 fw-semibold">Cancel</a>
+            <button class="btn hf-btn-primary px-4 flex-fill">Publish Listing</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
-</div>    
-</body>
+</section>

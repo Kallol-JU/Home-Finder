@@ -1,105 +1,317 @@
 <% layout("./layouts/boilerplate.ejs") %>
+
 <script>
-    const mapKey = "<%= process.env.MAP_TOKEN%>";
-    const coordinates = <%- JSON.stringify(listing.geometry.coordinates) %>; 
+  const mapKey = "<%= process.env.MAP_TOKEN || '' %>";
+  const coordinates = <%- JSON.stringify(listing.geometry && listing.geometry.coordinates ? listing.geometry.coordinates : [77.209, 28.6139]) %>;
 </script>
-<body>
-    
-    <div class="row mt-3">
-        <div class="col-8 offset-2">
-            <h2>Listing Details: </h2>
-        </div>
-   
 
-    <div class="card show-card col-8 offset-2">
-        <img src="<%= listing.image.url %>" class="card-img-top show-img mb-1" alt="<%= listing.title %>'s image">
-        <div class="card-body">
-            <p class="card-text">
-                <p class="card-text">Owned by <b> <%= listing.owner.username %> </b> </p> 
-                <p class="card-text"><b> <%= listing.title %> </b> </p> 
-                <p class="card-text"><%=listing.description %></p>
-                <p class="card-text">&#8377; <%= listing.price.toLocaleString("en-IN") %> </p>
-                <p class="card-text"><%=listing.location %>  </p>
-                <p class="card-text"> <%= listing.country %> </p>
-            </p>
-        </div>
-    </div>
-    <br>
-    </div>
-    
-        <% if (currUser && currUser._id.equals(listing.owner._id)) { %>
-        <div class="btns">
-        <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark add-btn col-1 offset-2">Edit</a>
-        <br>
-        <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
-            <button class="btn btn-dark offset-4">Delete</button>
-        </form>
-        </div>
+<section class="container-xl px-3 px-md-4 py-4">
+  <!-- Breadcrumb & Header -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small mb-1">
+          <li class="breadcrumb-item"><a href="/listings" class="text-decoration-none text-muted">Explore</a></li>
+          <li class="breadcrumb-item"><a href="/listings?q=<%= encodeURIComponent(listing.country) %>" class="text-decoration-none text-muted"><%= listing.country %></a></li>
+          <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page"><%= listing.location %></li>
+        </ol>
+      </nav>
+      <h1 class="hf-serif h2 fw-bold mb-1"><%= listing.title %></h1>
+      <div class="d-flex flex-wrap align-items-center gap-3 text-muted small">
+        <span class="text-dark fw-semibold">
+          <i class="fa-solid fa-star text-warning me-1"></i><%= (listing.rating || 4.88).toFixed(2) %>
+          <span class="text-muted fw-normal">(<%= listing.reviews.length %> <%= listing.reviews.length === 1 ? 'review' : 'reviews' %>)</span>
+        </span>
+        <span>&middot;</span>
+        <span><i class="fa-solid fa-location-dot me-1 text-danger"></i><%= listing.location %>, <%= listing.country %></span>
+        <% if (listing.category) { %>
+          <span>&middot;</span>
+          <span class="badge rounded-pill text-bg-light border text-capitalize"><%= listing.category.replace(/-/g, ' ') %></span>
         <% } %>
+      </div>
+    </div>
 
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-semibold" onclick="shareListing()">
+        <i class="fa-solid fa-arrow-up-from-bracket me-1"></i>Share
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-semibold hf-wishlist-btn position-static" data-id="<%= listing._id %>" style="width:auto; height:auto; background:transparent; color:inherit;">
+        <i class="fa-regular fa-heart me-1"></i>Save
+      </button>
+    </div>
+  </div>
 
-<!-- review section creating -->
-    <div class="col-8 offset-2 mb-3">
+  <!-- Hero Image -->
+  <div class="mb-4">
+    <img
+      src="<%= listing.image && listing.image.url ? listing.image.url : 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80' %>"
+      class="hf-show-hero-img"
+      alt="<%= listing.title %>"
+    >
+  </div>
+
+  <!-- Two-Column Detail & Booking Layout -->
+  <div class="row g-4 g-lg-5">
+    <!-- Left Column -->
+    <div class="col-lg-8">
+      <!-- Host & Specs Bar -->
+      <div class="hf-detail-card mb-4">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 pb-3 border-bottom">
+          <div>
+            <h2 class="h5 fw-bold mb-1">
+              Hosted by <%= listing.owner ? listing.owner.username : 'Finder Curated Host' %>
+            </h2>
+            <p class="text-muted small mb-0">
+              <%= listing.guests || 2 %> guests &middot;
+              <%= listing.bedrooms || 1 %> <%= (listing.bedrooms || 1) === 1 ? 'bedroom' : 'bedrooms' %> &middot;
+              <%= listing.baths || 1 %> <%= (listing.baths || 1) === 1 ? 'bath' : 'baths' %>
+            </p>
+          </div>
+          <div class="hf-user-avatar" style="width: 46px; height: 46px; font-size: 1.05rem;">
+            <%= listing.owner ? listing.owner.username.charAt(0).toUpperCase() : 'F' %>
+          </div>
+        </div>
+
+        <div class="pt-3">
+          <h3 class="h6 fw-bold mb-2">About this space</h3>
+          <p class="text-secondary mb-0" style="line-height: 1.7;"><%= listing.description %></p>
+        </div>
+      </div>
+
+      <!-- Amenities -->
+      <% const amenitiesList = (listing.amenities && listing.amenities.length > 0) ? listing.amenities : ['Fast Wi-Fi', 'Air Conditioning', 'Dedicated Workspace', 'Self Check-in']; %>
+      <div class="hf-detail-card mb-4">
+        <h3 class="h5 fw-bold mb-3">What this place offers</h3>
+        <div class="d-flex flex-wrap gap-2">
+          <% amenitiesList.forEach(item => { %>
+            <span class="hf-amenity-chip">
+              <i class="fa-solid fa-check text-success"></i>
+              <span><%= item %></span>
+            </span>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- Map Section -->
+      <div class="hf-detail-card mb-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div>
+            <h3 class="h5 fw-bold mb-0">Where you'll be</h3>
+            <p class="text-muted small mb-0"><%= listing.location %>, <%= listing.country %></p>
+          </div>
+        </div>
+        <div id="map"></div>
+      </div>
+
+      <!-- Reviews Section -->
+      <div class="hf-detail-card">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h3 class="h5 fw-bold mb-0">
+            <i class="fa-solid fa-star text-warning me-1"></i>
+            <%= (listing.rating || 4.88).toFixed(2) %> &middot; <%= listing.reviews.length %> <%= listing.reviews.length === 1 ? 'Review' : 'Reviews' %>
+          </h3>
+        </div>
+
         <% if (currUser) { %>
-        <hr>
-        <form action="/listings/<%= listing._id %>/reviews" method="POST" novalidate class="needs-validation">
-            <b><h4 class="underline">Leave a review :</h4></b>
-            <fieldset class="starability-grow" >    
-                <legend>Give rating:</legend>
-                <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating." />
-                <input type="radio" id="first-rate1" name="review[rating]" value="1" />
-                <label for="first-rate1" title="Terrible">1 star</label>
-                <input type="radio" id="first-rate2" name="review[rating]" value="2" />
-                <label for="first-rate2" title="Not good">2 stars</label>
-                <input type="radio" id="first-rate3" name="review[rating]" value="3" />
-                <label for="first-rate3" title="Average">3 stars</label>
-                <input type="radio" id="first-rate4" name="review[rating]" value="4" />
-                <label for="first-rate4" title="Very good">4 stars</label>
-                <input type="radio" id="first-rate5" name="review[rating]" value="5" />
-                <label for="first-rate5" title="Amazing">5 stars</label>
+          <form action="/listings/<%= listing._id %>/reviews" method="POST" novalidate class="needs-validation bg-light rounded-4 p-3 mb-4 border">
+            <h4 class="h6 fw-bold mb-2">Share your experience</h4>
+            <fieldset class="starability-grow mb-2">
+              <legend class="visually-hidden">Rating</legend>
+              <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="5" checked aria-label="Default 5 stars" />
+              <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+              <label for="first-rate1" title="Terrible">1 star</label>
+              <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+              <label for="first-rate2" title="Not good">2 stars</label>
+              <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+              <label for="first-rate3" title="Average">3 stars</label>
+              <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+              <label for="first-rate4" title="Very good">4 stars</label>
+              <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+              <label for="first-rate5" title="Amazing">5 stars</label>
             </fieldset>
 
-            <div class="mt-1">
-                <label for="comment" class="form-label ">Enter your comments here</label>
-                <textarea name="review[comment]" id = "comment" cols="20" rows="5" class="form-control" required></textarea>
-                <div class="invalid-feedback">Please add some msg for review</div>
-                <button class="btn btn-dark add-btn mt-1">Submit</button>
+            <div class="mb-2">
+              <textarea name="review[comment]" id="comment" rows="3" class="form-control hf-form-control" placeholder="What made this stay memorable?" required></textarea>
+              <div class="invalid-feedback">Please write a short review before submitting.</div>
             </div>
-        </form>
+            <button class="btn hf-btn-primary btn-sm px-4">Post Review</button>
+          </form>
+        <% } else { %>
+          <p class="text-muted small mb-4">
+            <a href="/login" class="fw-semibold text-dark">Log in</a> to leave a review for this property.
+          </p>
         <% } %>
-        <hr>
 
-
-
-        <% if(listing.reviews.length > 0) { %>
-         
-        <ul>
-        <div class="row">
-            <p><b>All Reviews</b></p>
-            <% for(let review of  listing.reviews ) {  %> 
-                <div class="card col-5 mb-2 ms-3">
-                    <div class="card-body">
-                        <h5 class="card-title mt-1"><i>@<%= review.author.username %></i></h5>
-                        <p class="card-text"><%= review.comment %></p>
-                            <p class="starability-result" data-rating="<%= review.rating %>">
-                                Rated: 3 stars
-                            </p>
+        <% if (listing.reviews.length > 0) { %>
+          <div class="row g-3">
+            <% for (let review of listing.reviews) { %>
+              <div class="col-md-6">
+                <div class="border rounded-4 p-3 h-100 d-flex flex-column justify-content-between bg-white">
+                  <div>
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="hf-user-avatar" style="width: 32px; height: 32px; font-size: 0.78rem;">
+                          <%= review.author ? review.author.username.charAt(0).toUpperCase() : 'G' %>
+                        </div>
+                        <span class="fw-bold small">@<%= review.author ? review.author.username : 'Guest' %></span>
+                      </div>
+                      <span class="small fw-semibold text-warning">
+                        <% for (let i = 0; i < review.rating; i++) { %><i class="fa-solid fa-star"></i><% } %>
+                      </span>
                     </div>
-                    <form class="mb-2 mt-1" method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id%>?_method=DELETE">
-                        <button class="btn btn-dark btn-sm">Delete</button>
+                    <p class="small text-secondary mb-0"><%= review.comment %></p>
+                  </div>
+
+                  <% if (currUser && review.author && currUser._id.equals(review.author._id)) { %>
+                    <form class="mt-2 pt-2 border-top text-end" method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+                      <button class="btn btn-outline-danger btn-sm rounded-pill px-3" style="font-size: 0.75rem;">Delete</button>
                     </form>
+                  <% } %>
                 </div>
+              </div>
             <% } %>
-        </div>
-        </ul>
+          </div>
+        <% } else { %>
+          <p class="text-muted small mb-0">No reviews yet. Be the first to review this stay!</p>
         <% } %>
-    </div>
-     <div class="col-8 offset-2 mb-3">
-        <h3>Where you'll be</h3>
-        <div id="map">
-                
-        </div>
+      </div>
     </div>
 
-<script src="/js/map.js"></script>  
-</body>
+    <!-- Right Column: Sticky Booking & Owner Controls -->
+    <div class="col-lg-4">
+      <div class="hf-booking-card">
+        <div class="d-flex align-items-baseline justify-content-between mb-3">
+          <div>
+            <span class="fs-4 fw-bold">&#8377;<%= listing.price.toLocaleString("en-IN") %></span>
+            <span class="text-muted small">/ night</span>
+          </div>
+          <span class="small fw-semibold">
+            <i class="fa-solid fa-star text-warning me-1"></i><%= (listing.rating || 4.88).toFixed(2) %>
+          </span>
+        </div>
+
+        <div class="border rounded-4 p-3 mb-3 bg-light">
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label small fw-bold text-uppercase text-muted mb-1" style="font-size: 0.7rem;">Nights</label>
+              <select id="calcNights" class="form-select form-select-sm rounded-3">
+                <option value="1">1 night</option>
+                <option value="2" selected>2 nights</option>
+                <option value="3">3 nights</option>
+                <option value="5">5 nights</option>
+                <option value="7">7 nights</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-bold text-uppercase text-muted mb-1" style="font-size: 0.7rem;">Guests</label>
+              <select id="calcGuests" class="form-select form-select-sm rounded-3">
+                <% for (let g = 1; g <= (listing.guests || 4); g++) { %>
+                  <option value="<%= g %>"><%= g %> <%= g === 1 ? 'guest' : 'guests' %></option>
+                <% } %>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn hf-btn-primary w-100 mb-3" data-bs-toggle="modal" data-bs-target="#bookingModal">
+          Reserve Stay
+        </button>
+
+        <div class="small text-muted d-flex flex-column gap-2">
+          <div class="d-flex justify-content-between">
+            <span>&#8377;<%= listing.price.toLocaleString("en-IN") %> &times; <span id="lblNights">2</span> nights</span>
+            <span id="lblSubtotal">&#8377;<%= (listing.price * 2).toLocaleString("en-IN") %></span>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span>Taxes &amp; GST (18%)</span>
+            <span id="lblTax">&#8377;<%= Math.round(listing.price * 2 * 0.18).toLocaleString("en-IN") %></span>
+          </div>
+          <hr class="my-1">
+          <div class="d-flex justify-content-between fw-bold text-dark fs-6">
+            <span>Total</span>
+            <span id="lblTotal">&#8377;<%= Math.round(listing.price * 2 * 1.18).toLocaleString("en-IN") %></span>
+          </div>
+        </div>
+
+        <% if (currUser && listing.owner && currUser._id.equals(listing.owner._id)) { %>
+          <hr class="my-3">
+          <div class="d-flex gap-2">
+            <a href="/listings/<%= listing._id %>/edit" class="btn btn-outline-dark btn-sm flex-fill rounded-3 fw-semibold">
+              <i class="fa-solid fa-pen-to-square me-1"></i>Edit
+            </a>
+            <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" class="flex-fill">
+              <button class="btn btn-outline-danger btn-sm w-100 rounded-3 fw-semibold">
+                <i class="fa-solid fa-trash me-1"></i>Delete
+              </button>
+            </form>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Booking Request Modal -->
+<div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="bookingModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg p-2">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold" id="bookingModalLabel">Reservation Request</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-3">
+          You're requesting <strong class="text-dark"><%= listing.title %></strong> in <%= listing.location %>.
+        </p>
+        <div class="bg-light rounded-3 p-3 small mb-3">
+          <div class="d-flex justify-content-between mb-1">
+            <span>Stay duration:</span>
+            <strong id="modalNights">2 nights</strong>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span>Estimated total (incl. GST):</span>
+            <strong id="modalTotal">&#8377;<%= Math.round(listing.price * 2 * 1.18).toLocaleString("en-IN") %></strong>
+          </div>
+        </div>
+        <div class="alert alert-success rounded-3 small mb-0 d-none" id="bookingSuccessMsg">
+          <i class="fa-solid fa-circle-check me-1"></i>Request sent! The host will confirm your dates shortly.
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn hf-btn-primary rounded-pill px-4" onclick="document.getElementById('bookingSuccessMsg').classList.remove('d-none')">
+          Confirm Request
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const basePrice = <%= listing.price %>;
+  const nightsSel = document.getElementById("calcNights");
+  if (nightsSel) {
+    nightsSel.addEventListener("change", () => {
+      const n = Number(nightsSel.value || 1);
+      const sub = basePrice * n;
+      const tax = Math.round(sub * 0.18);
+      const tot = sub + tax;
+      document.getElementById("lblNights").textContent = n;
+      document.getElementById("lblSubtotal").textContent = "₹" + sub.toLocaleString("en-IN");
+      document.getElementById("lblTax").textContent = "₹" + tax.toLocaleString("en-IN");
+      document.getElementById("lblTotal").textContent = "₹" + tot.toLocaleString("en-IN");
+      document.getElementById("modalNights").textContent = n + (n === 1 ? " night" : " nights");
+      document.getElementById("modalTotal").textContent = "₹" + tot.toLocaleString("en-IN");
+    });
+  }
+
+  function shareListing() {
+    if (navigator.share) {
+      navigator.share({ title: "<%= listing.title %>", url: window.location.href });
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href);
+      alert("Link copied to clipboard!");
+    }
+  }
+</script>
+<script src="/js/map.js"></script>

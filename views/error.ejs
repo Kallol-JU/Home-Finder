@@ -1,10 +1,16 @@
 <% layout("./layouts/boilerplate.ejs") %>
 
-<body>
-    <div class="row mt-3">
-        <div class="alert alert-danger col-6 offset-3" role="alert">
-            <p class="alert-heading"><%= err.message %></p>
+<section class="container-xl px-3 px-md-4 py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+      <div class="hf-form-card text-center">
+        <div class="mb-3 text-danger">
+          <i class="fa-solid fa-triangle-exclamation fa-2x"></i>
         </div>
+        <h1 class="hf-serif h4 fw-bold mb-2">Something went wrong</h1>
+        <p class="text-muted small mb-4"><%= err.message %></p>
+        <a href="/listings" class="btn hf-btn-primary px-4">Back to Explore</a>
+      </div>
     </div>
-   
-</body>
+  </div>
+</section>

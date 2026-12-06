@@ -1,14 +1,15 @@
-<% if( success && success.length ) { %>
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        <%= success %>
-    </div>
+<% if (success && success.length) { %>
+  <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm mt-3 d-flex align-items-center gap-2" role="alert">
+    <i class="fa-solid fa-circle-check"></i>
+    <div><%= success %></div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
 <% } %>
 
-
-<% if( error && error.length ) { %>
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        <%= error %>
-    </div>
+<% if (error && error.length) { %>
+  <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-sm mt-3 d-flex align-items-center gap-2" role="alert">
+    <i class="fa-solid fa-circle-exclamation"></i>
+    <div><%= error %></div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
 <% } %>
